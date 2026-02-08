@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Virtual Valentine's Day Card</title>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.1/jquery.min.js"></script>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                background: linear-gradient(135deg, #ffc3da 0%, #ff9ec0 100%);
+                font-family: 'Poppins', sans-serif;
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+                overflow-x: hidden;
+            }
+
+            .container {
+                max-width: 1400px;
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 40px;
+            }
+
+            .valentine-header {
+                text-align: center;
+                margin-bottom: 20px;
+            }
+
+            .valentine-header h1 {
+                font-family: 'Dancing Script', cursive;
+                font-size: 3.5rem;
+                color: #d00000;
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+                margin-bottom: 10px;
+            }
+
+            .valentine-header p {
+                font-size: 1.2rem;
+                color: #6a0c0c;
+                max-width: 600px;
+                margin: 0 auto;
+            }
+
+            .envelope-wrapper {
+                height: 500px;
+                position: relative;
+                width: 100%;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                perspective: 1000px;
+                margin-top: 20px;
+            }
+
+            #envelope {
+                position: relative;
+                height: 280px;
+                width: 450px;
+                border-bottom-left-radius: 12px;
+                border-bottom-right-radius: 12px;
+                background-color: #FF6863;
+                box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+                transition: transform 0.3s ease;
+                transform-style: preserve-3d;
+            }
+
+            #envelope:hover {
+                cursor: pointer;
+                transform: translateY(-8px) scale(1.02);
+            }
+
+            .front {
+                position: absolute;
+                width: 0;
+                height: 0;
+                z-index: 3;
+            }
+
+            .flap {
+                border-top: 150px solid #FF6863;
+                border-left: 225px solid transparent;
+                border-right: 225px solid transparent;
+                border-bottom: 130px solid transparent;
+                transform-origin: top;
+                filter: brightness(0.95);
+            }
+
+            .pocket {
+                border-left: 225px solid #FF8BA0;
+                border-right: 225px solid #FF8BA0;
+                border-bottom: 140px solid #FFA8B5;
+                border-top: 140px solid transparent;
+                border-bottom-left-radius: 12px;
+                border-bottom-right-radius: 12px;
+            }
+
+            .letter {
+                position: relative;
+                background-color: #fff9fb;
+                width: 94%;
+                height: 96%;
+                top: 2%;
+                border-radius: 12px;
+                box-shadow: 0 8px 35px rgba(0, 0, 0, 0.18);
+                margin-left: auto;
+                margin-right: auto;
+                padding: 30px 25px;
+                overflow: hidden;
+                border: 2px solid #ffe4ec;
+            }
+
+            .letter:before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 6px;
+                background: linear-gradient(to right, #ff8ba0, #ff6863, #ff8ba0);
+                border-radius: 12px 12px 0 0;
+            }
+
+            .letter:after {
+                content: "";
+                position: absolute;
+                top: 50%;
+                left: 15px;
+                right: 15px;
+                height: 1px;
+                background: linear-gradient(to right, transparent, rgba(255, 104, 99, 0.2), transparent);
+                z-index: 1;
+            }
+
+            .words {
+                position: absolute;
+                left: 10%;
+                width: 80%;
+                font-family: 'Dancing Script', cursive;
+                color: #6a0c0c;
+                z-index: 2;
+                text-align: center;
+            }
+
+            .line1 {
+                top: 20%;
+                font-size: 2rem;
+                font-weight: 700;
+            }
+            
+            .line2 {
+                top: 40%;
+                font-size: 2.3rem;
+                font-weight: 700;
+                color: #d00000;
+                line-height: 1.3;
+            }
+            
+            .line3 {
+                top: 80%;
+                font-size: 2rem;
+                font-weight: 700;
+            }
+            
+            .line4 {
+                top: 78%;
+                font-size: 2.3rem;
+                font-weight: 700;
+                color: #d00000;
+            }
+
+            .open .flap {
+                transform: rotateX(180deg);
+                transition: transform 0.6s ease, z-index 0.8s;
+                z-index: 1;
+            }
+
+            .close .flap {
+                transform: rotateX(0deg);
+                transition: transform 0.6s 0.8s ease, z-index 1s;
+                z-index: 5;
+            }
+
+            .open .letter {
+                transform: translateY(-160px);
+                transition: transform 0.7s 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), z-index 0.6s;
+                z-index: 2;
+            }
+
+            .close .letter {
+                transform: translateY(0);
+                transition: transform 0.6s ease, z-index 1s;
+                z-index: 1;
+            }
+
+            .hearts {
+                position: absolute;
+                top: 130px;
+                left: 0;
+                right: 0;
+                z-index: 2;
+                height: 100%;
+                overflow: hidden;
+                pointer-events: none;
+            }
+
+            .heart {
+                position: absolute;
+                bottom: 0;
+                right: 10%;
+                opacity: 0;
+            }
+
+            .heart:before, .heart:after {
+                position: absolute;
+                content: "";
+                background: #d00000;
+                width: 60px;
+                height: 95px;
+                left: 60px;
+                top: 0;
+                border-radius: 60px 60px 0 0;
+                transform: rotate(-45deg);
+                transform-origin: 0 100%;
+            }
+
+            .heart:after {
+                left: 0;
+                transform: rotate(45deg);
+                transform-origin: 100% 100%;
+            }
+
+            .close .heart {
+                opacity: 0;
+                animation: none;
+            }
+
+            .open .heart {
+                opacity: 1;
+            }
+
+            .a1 {
+                left: 10%;
+                transform: scale(0.7);
+                animation: slideUp 5s linear 1, sideSway 2.5s ease-in-out 4 alternate;
+                animation-fill-mode: forwards;
+                animation-delay: 0.7s;
+            }
+            .a2 {
+                left: 60%;
+                transform: scale(1.1);
+                animation: slideUp 6s linear 1, sideSway 5s ease-in-out 2 alternate;
+                animation-fill-mode: forwards;
+                animation-delay: 0.7s;
+            }
+            .a3 {
+                left: 5%;
+                transform: scale(0.9);
+                animation: slideUp 8s linear 1, sideSway 3s ease-in-out 6 alternate;
+                animation-fill-mode: forwards;
+                animation-delay: 0.7s;
+            }
+
+            .a4 {
+                left: 75%;
+                transform: scale(0.8);
+                animation: slideUp 7s linear 1, sideSway 4s ease-in-out 3 alternate;
+                animation-fill-mode: forwards;
+                animation-delay: 0.7s;
+            }
+
+            .a5 {
+                left: 45%;
+                transform: scale(1);
+                animation: slideUp 6.5s linear 1, sideSway 3.5s ease-in-out 5 alternate;
+                animation-fill-mode: forwards;
+                animation-delay: 0.7s;
+            }
+
+            @keyframes slideUp {
+                0% {
+                   top: 0;
+                   opacity: 1;
+                }
+                100% {
+                    top: -900px;
+                    opacity: 0;
+                }
+            }
+
+            @keyframes sideSway {
+                0% {
+                    margin-left: 0px;
+                }
+                100% {
+                    margin-left: 80px;
+                }
+            }
+
+            .controls {
+                text-align: center;
+                margin-top: 50px;
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 25px;
+            }
+
+            .controls button {
+                font-weight: 600;
+                font-style: normal;
+                transition: all 0.3s ease;
+                background-color: transparent;
+                border: solid 3px #FF6863;
+                border-radius: 50px;
+                color: #FF6863;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+                font-size: 17px;
+                text-transform: uppercase;
+                padding: 15px 30px;
+                line-height: 1.5em;
+                text-decoration: none;
+                min-width: 170px;
+                outline: none;
+                cursor: pointer;
+                font-family: 'Poppins', sans-serif;
+                box-shadow: 0 6px 15px rgba(255, 104, 99, 0.25);
+            }
+
+            .controls button:hover {
+                background-color: #FF6863;
+                cursor: pointer;
+                color: white;
+                transform: translateY(-5px) scale(1.05);
+                box-shadow: 0 10px 20px rgba(255, 104, 99, 0.4);
+            }
+
+            .controls button:active {
+                transform: translateY(0) scale(1);
+            }
+
+            .controls button i {
+                font-size: 20px;
+            }
+
+            .message {
+                text-align: center;
+                margin-top: 40px;
+                padding: 25px;
+                max-width: 850px;
+                background-color: rgba(255, 255, 255, 0.85);
+                border-radius: 18px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+                border: 2px solid #ffd1dc;
+            }
+
+            .message h2 {
+                font-family: 'Dancing Script', cursive;
+                font-size: 2.8rem;
+                color: #d00000;
+                margin-bottom: 15px;
+            }
+
+            .message p {
+                font-size: 1.2rem;
+                line-height: 1.6;
+                color: #6a0c0c;
+                margin-bottom: 15px;
+            }
+
+            .floating-hearts {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                pointer-events: none;
+                z-index: -1;
+            }
+
+            .floating-heart {
+                position: absolute;
+                color: rgba(255, 104, 99, 0.5);
+                font-size: 26px;
+                animation: float 18s infinite linear;
+            }
+
+            @keyframes float {
+                0% {
+                    transform: translateY(100vh) rotate(0deg);
+                    opacity: 0;
+                }
+                10% {
+                    opacity: 1;
+                }
+                90% {
+                    opacity: 1;
+                }
+                100% {
+                    transform: translateY(-100px) rotate(360deg);
+                    opacity: 0;
+                }
+            }
+
+            footer {
+                margin-top: 50px;
+                text-align: center;
+                color: #6a0c0c;
+                font-size: 1rem;
+                padding: 20px;
+                width: 100%;
+            }
+
+            /* Responsive design */
+            @media (max-width: 1100px) {
+                #envelope {
+                    height: 260px;
+                    width: 420px;
+                }
+                
+                .flap {
+                    border-top: 140px solid #FF6863;
+                    border-left: 210px solid transparent;
+                    border-right: 210px solid transparent;
+                    border-bottom: 120px solid transparent;
+                }
+                
+                .pocket {
+                    border-left: 210px solid #FF8BA0;
+                    border-right: 210px solid #FF8BA0;
+                    border-bottom: 130px solid #FFA8B5;
+                    border-top: 130px solid transparent;
+                }
+                
+                .line1, .line3 {
+                    font-size: 1.8rem;
+                }
+                
+                .line2, .line4 {
+                    font-size: 2rem;
+                }
+            }
+
+            @media (max-width: 768px) {
+                .envelope-wrapper {
+                    height: 460px;
+                }
+                
+                #envelope {
+                    height: 230px;
+                    width: 370px;
+                }
+                
+                .flap {
+                    border-top: 115px solid #FF6863;
+                    border-left: 185px solid transparent;
+                    border-right: 185px solid transparent;
+                    border-bottom: 115px solid transparent;
+                }
+                
+                .pocket {
+                    border-left: 185px solid #FF8BA0;
+                    border-right: 185px solid #FF8BA0;
+                    border-bottom: 115px solid #FFA8B5;
+                    border-top: 115px solid transparent;
+                }
+                
+                .valentine-header h1 {
+                    font-size: 2.8rem;
+                }
+                
+                .line1, .line3 {
+                    font-size: 1.6rem;
+                }
+                
+                .line2, .line4 {
+                    font-size: 1.8rem;
+                }
+                
+                .controls {
+                    flex-direction: column;
+                    align-items: center;
+                }
+                
+                .controls button {
+                    width: 100%;
+                    max-width: 280px;
+                    font-size: 16px;
+                    padding: 14px 25px;
+                }
+                
+                .open .letter {
+                    transform: translateY(-140px);
+                }
+                
+                .heart:before, .heart:after {
+                    width: 50px;
+                    height: 80px;
+                    left: 50px;
+                }
+            }
+
+            @media (max-width: 480px) {
+                .envelope-wrapper {
+                    height: 420px;
+                }
+                
+                #envelope {
+                    height: 200px;
+                    width: 320px;
+                }
+                
+                .flap {
+                    border-top: 100px solid #FF6863;
+                    border-left: 160px solid transparent;
+                    border-right: 160px solid transparent;
+                    border-bottom: 100px solid transparent;
+                }
+                
+                .pocket {
+                    border-left: 160px solid #FF8BA0;
+                    border-right: 160px solid #FF8BA0;
+                    border-bottom: 100px solid #FFA8B5;
+                    border-top: 100px solid transparent;
+                }
+                
+                .valentine-header h1 {
+                    font-size: 2.3rem;
+                }
+                
+                .valentine-header p {
+                    font-size: 1rem;
+                }
+                
+                .line1, .line3 {
+                    font-size: 1.4rem;
+                }
+                
+                .line2, .line4 {
+                    font-size: 1.6rem;
+                }
+                
+                .open .letter {
+                    transform: translateY(-120px);
+                }
+                
+                .heart:before, .heart:after {
+                    width: 40px;
+                    height: 70px;
+                    left: 40px;
+                }
+                
+                .controls button {
+                    min-width: 140px;
+                    padding: 12px 20px;
+                    font-size: 15px;
+                }
+                
+                .message {
+                    padding: 20px;
+                }
+                
+                .message h2 {
+                    font-size: 2.2rem;
+                }
+                
+                .message p {
+                    font-size: 1.1rem;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="floating-hearts" id="floatingHearts"></div>
+        
+        <div class="container">
+            <div class="valentine-header">
+                <h1>Happy Valentine's Day!</h1>
+                <p>Click on the envelope or use the buttons below to reveal your special message</p>
+            </div>
+            
+            <div class="envelope-wrapper">
+                <div id="envelope" class="close">
+                    <div class="front flap"></div>
+                    <div class="front pocket"></div>
+                    <div class="letter">
+                        <p class="words line1">Hello there,</p>
+                        <p class="words line2">Do know that I'm always here, needed or not.</p>
+                        
+                        <p class="words line3">Love, Yangks</p>
+                    </div>
+                    <div class="hearts">
+                        <div class="heart a1"></div>
+                        <div class="heart a2"></div>
+                        <div class="heart a3"></div>
+                        <div class="heart a4"></div>
+                        <div class="heart a5"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button id="open">
+                    <i class="fas fa-envelope-open"></i> Open Card
+                </button>
+                <button id="reset">
+                    <i class="fas fa-redo"></i> Reset
+                </button>
+                <button id="surprise">
+                    <i class="fas fa-gift"></i> Surprise
+                </button>
+            </div>
+            
+            <div class="message" id="message" style="display: none;">
+                <h2>A Special Message</h2>
+                <p>Remember, Yangks is always at home—ready to open her door, wrap you in a hug, and give the comfort you long for but never ask. You can always come back to me, whenever your heart feels the need, and whenever you wish to find rest.</p>
+                <p>Wishing you a Valentine's Day filled with love, joy, and sweet moments.</p>
+                <p><i class="fas fa-heart" style="color: #d00000; font-size: 1.2rem;"></i> Always and forever <i class="fas fa-heart" style="color: #d00000; font-size: 1.2rem;"></i></p>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Yangkanie<i class="fas fa-heart" style="color: #0026d0;"></i></p>
+        </footer>
+        
+        <script>
+            $(document).ready(function() {
+                var envelope = $("#envelope");
+                var btn_open = $("#open");
+                var btn_reset = $("#reset");
+                var btn_surprise = $("#surprise");
+                var message = $("#message");
+                var floatingHearts = $("#floatingHearts");
+                
+                // Create floating hearts
+                for (let i = 0; i < 20; i++) {
+                    let heart = $('<div class="floating-heart"><i class="fas fa-heart"></i></div>');
+                    let size = Math.random() * 22 + 12;
+                    let left = Math.random() * 100;
+                    let delay = Math.random() * 15;
+                    let duration = Math.random() * 12 + 18;
+                    
+                    heart.css({
+                        left: left + '%',
+                        fontSize: size + 'px',
+                        animationDelay: delay + 's',
+                        animationDuration: duration + 's',
+                        color: `rgba(${255 + Math.floor(Math.random() * 30)}, ${104 + Math.floor(Math.random() * 30)}, ${99 + Math.floor(Math.random() * 30)}, ${0.3 + Math.random() * 0.4})`
+                    });
+                    
+                    floatingHearts.append(heart);
+                }
+                
+                envelope.click(function() {
+                    openCard();
+                });
+                
+                btn_open.click(function() {
+                    openCard();
+                });
+                
+                btn_reset.click(function() {
+                    closeCard();
+                });
+                
+                btn_surprise.click(function() {
+                    openCard();
+                    setTimeout(function() {
+                        message.slideDown(900);
+                    }, 1400);
+                    
+                    // Add extra animation for surprise
+                    for (let i = 0; i < 12; i++) {
+                        setTimeout(function() {
+                            createFloatingHeart();
+                        }, i * 150);
+                    }
+                    
+                    // Add extra hearts animation from envelope
+                    for (let i = 0; i < 6; i++) {
+                        setTimeout(function() {
+                            createExtraHeart();
+                        }, i * 200);
+                    }
+                });
+                
+                function openCard() {
+                    envelope.removeClass("close").addClass("open");
+                    message.slideUp(300);
+                }
+                
+                function closeCard() {
+                    envelope.removeClass("open").addClass("close");
+                    message.slideUp(300);
+                }
+                
+                function createFloatingHeart() {
+                    let heart = $('<div class="floating-heart"><i class="fas fa-heart"></i></div>');
+                    let size = Math.random() * 25 + 15;
+                    let left = Math.random() * 100;
+                    
+                    heart.css({
+                        left: left + '%',
+                        fontSize: size + 'px',
+                        animationDelay: '0s',
+                        animationDuration: '7s',
+                        color: `rgba(${208}, ${0}, ${0}, ${0.85})`,
+                        top: '85%'
+                    });
+                    
+                    floatingHearts.append(heart);
+                    
+                    setTimeout(function() {
+                        heart.remove();
+                    }, 7000);
+                }
+                
+                function createExtraHeart() {
+                    let heart = $('<div class="heart extra-heart"></div>');
+                    let left = Math.random() * 100;
+                    let scale = Math.random() * 0.7 + 0.5;
+                    let duration = Math.random() * 3 + 4;
+                    
+                    heart.css({
+                        left: left + '%',
+                        transform: `scale(${scale})`,
+                        animation: `slideUp ${duration}s linear 1, sideSway ${duration/2}s ease-in-out 2 alternate`,
+                        animationFillMode: 'forwards',
+                        animationDelay: '0s'
+                    });
+                    
+                    $('.hearts').append(heart);
+                    
+                    setTimeout(function() {
+                        heart.remove();
+                    }, duration * 1000);
+                }
+                
+                // Auto-open after 3 seconds for first-time visitors
+                if (!localStorage.getItem('valentineVisited')) {
+                    setTimeout(function() {
+                        openCard();
+                        setTimeout(function() {
+                            message.slideDown(900);
+                        }, 1400);
+                    }, 3000);
+                    localStorage.setItem('valentineVisited', 'true');
+                }
+            });
+        </script>
+    </body>
+</html>
